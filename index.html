@@ -102,7 +102,7 @@ window.addEventListener('error',function(e){var b=document.getElementById('login
 
 <div class="app" id="appShell" hidden>
   <header>
-    <h1>Habit Tracker</h1>
+    <h1>Habit Tracker <small style="font-size:10px;color:var(--mut);font-weight:400">versione 2 dic, 22:10</small></h1>
     <span class="sync" id="syncStatus">Connessione…</span>
     <div class="user"><img class="avatar" id="userAvatar" alt="" hidden><span class="email" id="userEmail"></span><button class="btn sm" id="logoutBtn" type="button">Esci</button></div>
   </header>
@@ -186,7 +186,6 @@ function applyCad(data,i,days){
 }
 var SPEC=[
  {n:'Studiare inglese',f:'Mattina',cad:ALL,m:[],t:function(s){return s.indexOf('inglese')>=0}},
- {n:'Acqua 2 litri',f:'Mattina',cad:ALL,m:[],t:function(s){return s.indexOf('acqua')>=0}},
  {n:'Lavorare mattina',f:'Mattina',cad:WEEK,m:[],t:function(s){return s.indexOf('lavor')>=0&&s.indexOf('matt')>=0}},
  {n:'Relax 20 minuti',f:'Pomeriggio',cad:ALL,m:[],t:function(s){return s.indexOf('relax')>=0}},
  {n:'Allenamento',f:'Pomeriggio',cad:ALL,m:[],wk:3,t:function(s){return s.indexOf('allen')>=0}},
@@ -219,6 +218,16 @@ function migrate8(data){
   }
   data.migV8=true; migrated=true;
 }
+function migrate9(data){
+  if(data.migV9) return;
+  for(var i=data.habits.length-1;i>=0;i--){ if(String(data.habits[i]).toLowerCase().indexOf('acqua')>=0) removeHabitD(data,i); }
+  [['Skin care mattina','Mattina','matt'],['Skin care sera','Sera','sera']].forEach(function(sp){
+    var idx=-1; for(var i=0;i<data.habits.length;i++){ var n=String(data.habits[i]).toLowerCase(); if(n.indexOf('skin')>=0&&n.indexOf(sp[2])>=0){idx=i;break} }
+    if(idx<0){ idx=data.habits.length; data.habits.push(sp[0]); }
+    data.cadences[idx]=ALL.slice(); setMon(data,idx,[]); var mt=meta(data,idx); mt.f=sp[1]; delete mt.wk; applyCad(data,idx,ALL);
+  });
+  data.migV9=true; migrated=true;
+}
 function normalizeData(data){
   var s=data&&typeof data==='object'?data:{};
   if(!Array.isArray(s.habits)) s.habits=[];
@@ -227,6 +236,7 @@ function normalizeData(data){
   s.cadenceAutoAppliedV1=s.cadenceAutoAppliedV1===true;
   migrate(s);
   migrate8(s);
+  migrate9(s);
   return s;
 }
 function loadData(){ try{ var r=localStorage.getItem(STORAGE_KEY); if(r) return normalizeData(JSON.parse(r)); }catch(e){} return normalizeData({}); }
@@ -377,13 +387,14 @@ function drawForm(){
   };
   $('fn').focus();
 }
-function removeHabit(idx){
-  var d=state.data;d.habits.splice(idx,1);
+function removeHabitD(d,idx){
+  d.habits.splice(idx,1);
   function remap(src,val){var o={};Object.keys(src).forEach(function(k){var p=k.split('|'),hi=parseInt(p[3],10);if(hi===idx)return;o[p[0]+'|'+p[1]+'|'+p[2]+'|'+(hi>idx?hi-1:hi)]=val===undefined?src[k]:val});return o}
   d.entries=remap(d.entries);d.autoSkips=remap(d.autoSkips,true);
   ['cadences','monthlyCadences','habitMeta'].forEach(function(name){var o={};Object.keys(d[name]).forEach(function(k){var hi=parseInt(k,10);if(hi===idx)return;o[hi>idx?hi-1:hi]=d[name][k]});d[name]=o});
   d.habits.forEach(function(n,i){if(!d.cadences[i])d.cadences[i]=ALL.slice()});
 }
+function removeHabit(idx){removeHabitD(state.data,idx)}
 function drawMng(){
   var b=$('rbody');b.textContent='';
   state.data.habits.forEach(function(h,i){
