@@ -1,23 +1,22 @@
-HABIT TRACKER — FIX IPAD V2
-
-COSA CAMBIA
-- Stesso progetto Firebase e stessi dati.
-- Nessuna modifica alla struttura del database.
-- Firebase JS passa alla versione COMPAT, come l'Agenda che funziona su iPad.
-- Login Google tramite popup diretto; eliminato il fallback redirect cross-domain.
-- Compatibilità aggiunta per MediaQuery su Safari/iPad meno recenti.
-- Service Worker aggiornato a v2 e cache Firebase SDK.
+HABIT TRACKER - NUOVA VERSIONE "OGGI PER FASCE"
 
 SU GITHUB
 Sostituisci SOLO:
 1. index.html
 2. sw.js
+Il manifest e le icone restano invariati. NON cancellare i dati Firebase e NON creare un nuovo progetto Firebase.
 
-Il manifest può rimanere invariato (quello incluso è identico).
-
-NON cancellare i dati Firebase.
-NON creare un nuovo progetto Firebase.
+DATI
+- Stesso progetto Firebase, stesso documento, stessa struttura dei dati: le caselle già segnate restano.
+- Al primo accesso la nuova versione aggiorna una sola volta le abitudini:
+  Studiare inglese, Leggere, Acqua 2 litri, Relax 20 minuti: tutti i giorni
+  Allenamento: 3 volte a settimana (giorno libero)
+  Pulire casa: 1 volta a settimana (giorno libero)
+  Diario: ogni giovedì
+  Aggiornare spese: ultimo giorno del mese
+  Lavorare mattina / pomeriggio e Pianificare domani: lunedì-venerdì
+  Le abitudini mancanti vengono aggiunte, quelle esistenti con lo stesso nome vengono riconosciute. Quelle che non rientrano nell'elenco (es. "Mangiare bene") restano: puoi nasconderle da Gestisci.
+- Strike al 100%: Allenamento e Pulire casa contano solo se li fai.
 
 DOPO IL CARICAMENTO
-Apri prima il sito Habit Tracker in Safari su iPad.
-Se funziona e accedi con Google, poi elimina solo la vecchia icona Home e aggiungila di nuovo da Safari.
+Apri il sito in Safari e accedi con Google. Se l'icona Home mostra ancora la vecchia versione, chiudi e riapri l'app.
